@@ -1,4 +1,4 @@
-package model;
+package object;
 
 public class BarangElektronik extends Barang {
     private int masaGaransiBulan;

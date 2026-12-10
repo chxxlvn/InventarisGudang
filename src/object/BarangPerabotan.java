@@ -1,4 +1,4 @@
-package model;
+package object;
 
 public class BarangPerabotan extends Barang {
     private String bahanMaterial;

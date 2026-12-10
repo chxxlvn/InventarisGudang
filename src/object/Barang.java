@@ -1,4 +1,4 @@
-package model;
+package object;
 
 public abstract class Barang {
     private String kodeBarang;

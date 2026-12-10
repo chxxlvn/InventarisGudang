@@ -2,18 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package view;
-import database.Koneksi;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+package GUI;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
-import java.sql.Types;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import model.*;
+import object.*;
+import controller.*;
 /**
  *
  * @author MSI
@@ -47,61 +42,12 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
     }
 
     private void loadDataFromDatabase() {
-        daftarBarang.clear();
-        String sql = "SELECT * FROM barang ORDER BY kode_barang";
-        try (java.sql.PreparedStatement pst = database.Koneksi.configDB().prepareStatement(sql);
-             java.sql.ResultSet rs = pst.executeQuery()) {
-            while (rs.next()) {
-                String kode     = rs.getString("kode_barang");
-                String nama     = rs.getString("nama_barang");
-                String kategori = rs.getString("kategori");
-                int stok        = rs.getInt("stok");
-                double harga    = rs.getDouble("harga_satuan");
-
-                switch (kategori) {
-                    case "Elektronik":
-                        daftarBarang.add(new BarangElektronik(kode, nama, stok, harga,
-                                nullToInt(rs.getObject("masa_garansi_bulan", Integer.class)),
-                                nullToInt(rs.getObject("daya_watt", Integer.class))));
-                        break;
-                    case "Makanan":
-                        daftarBarang.add(new BarangMakanan(kode, nama, stok, harga,
-                                nullToDate(rs, "tanggal_expired"),
-                                nullToDouble(rs.getObject("berat_gram", Double.class))));
-                        break;
-                    case "Minuman":
-                        daftarBarang.add(new BarangMinuman(kode, nama, stok, harga,
-                                nullToDate(rs, "tanggal_expired"),
-                                nullToStr(rs.getString("suhu_simpan"))));
-                        break;
-                    case "Perabotan":
-                        daftarBarang.add(new BarangPerabotan(kode, nama, stok, harga,
-                                nullToStr(rs.getString("bahan_material")),
-                                nullToStr(rs.getString("dimensi_cm"))));
-                        break;
-                }
-            }
-        } catch (java.sql.SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
+        try {
+            daftarBarang = BarangController.getAllBarang();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
         }
         refreshTable();
-    }
-
-    private LocalDate nullToDate(ResultSet rs, String kolom) throws SQLException {
-        java.sql.Date tanggal = rs.getDate(kolom);
-        return tanggal == null ? LocalDate.now() : tanggal.toLocalDate();
-    }
-
-    private int nullToInt(Integer nilai) {
-        return nilai == null ? 0 : nilai;
-    }
-
-    private double nullToDouble(Double nilai) {
-        return nilai == null ? 0 : nilai;
-    }
-
-    private String nullToStr(String nilai) {
-        return nilai == null ? "-" : nilai;
     }
 
     private void refreshTable() {
@@ -159,6 +105,8 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblBarang = new javax.swing.JTable();
         btnTambah1 = new javax.swing.JButton();
+        btnKurangiStok1 = new javax.swing.JButton();
+        btnKurangiStok2 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -215,6 +163,12 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
         btnTambah1.setText("Hapus Barang");
         btnTambah1.addActionListener(this::btnHapusActionPerformed);
 
+        btnKurangiStok1.setText("Clear");
+        btnKurangiStok1.addActionListener(this::btnClearActionPerformed);
+
+        btnKurangiStok2.setText("Refresh");
+        btnKurangiStok2.addActionListener(this::btnRefreshActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -222,48 +176,53 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
             .addGroup(layout.createSequentialGroup()
                 .addGap(21, 21, 21)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane2)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 679, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnKurangiStok1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnKurangiStok2))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                    .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txtStok, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(layout.createSequentialGroup()
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(lblSpesifik1, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(lblSpesifik2, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGap(169, 169, 169)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                        .addComponent(txtHarga)
+                                        .addComponent(txtSpesifik1)
+                                        .addComponent(txtSpesifik2, javax.swing.GroupLayout.DEFAULT_SIZE, 126, Short.MAX_VALUE)))
+                                .addGroup(layout.createSequentialGroup()
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                        .addGroup(layout.createSequentialGroup()
+                                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, 109, Short.MAX_VALUE))
+                                            .addGap(223, 223, 223))
+                                        .addGroup(layout.createSequentialGroup()
+                                            .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                            .addGap(206, 206, 206)))
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addComponent(cmbKategori, 0, 126, Short.MAX_VALUE)
+                                        .addComponent(txtKode)
+                                        .addComponent(txtNama))))
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnTambah)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 42, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(btnTambah1)
-                                .addGap(28, 28, 28)
+                                .addGap(18, 18, 18)
                                 .addComponent(btnTambahStok)
-                                .addGap(26, 26, 26)
-                                .addComponent(btnKurangiStok))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(txtStok, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(lblSpesifik1, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(lblSpesifik2, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(169, 169, 169)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txtHarga)
-                                    .addComponent(txtSpesifik1)
-                                    .addComponent(txtSpesifik2, javax.swing.GroupLayout.DEFAULT_SIZE, 126, Short.MAX_VALUE)))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, 109, Short.MAX_VALUE))
-                                        .addGap(223, 223, 223))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addGap(206, 206, 206)))
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(cmbKategori, 0, 126, Short.MAX_VALUE)
-                                    .addComponent(txtKode)
-                                    .addComponent(txtNama))))
-                        .addGap(40, 40, 40)
-                        .addComponent(btnCekKelayakan)
-                        .addGap(0, 74, Short.MAX_VALUE)))
+                                .addGap(18, 18, 18)
+                                .addComponent(btnKurangiStok)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnCekKelayakan)))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -305,7 +264,11 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
                     .addComponent(btnKurangiStok)
                     .addComponent(btnCekKelayakan)
                     .addComponent(btnTambah1))
-                .addGap(68, 68, 68)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnKurangiStok1)
+                    .addComponent(btnKurangiStok2))
+                .addGap(77, 77, 77)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -355,6 +318,16 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
 
+        String kode =  txtKode.getText().trim();
+        String nama =  txtNama.getText().trim();
+        String spesifik1 =  txtSpesifik1.getText().trim();
+        String spesifik2 =  txtSpesifik2.getText().trim();
+
+        if(kode.isEmpty() || nama.isEmpty() || txtStok.getText().trim().isEmpty() || txtHarga.getText().trim().isEmpty() ){
+            JOptionPane.showMessageDialog(this, "Semua Field Dasar Harus Diisi");
+            return;
+        }
+
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnCekKelayakanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCekKelayakanActionPerformed
@@ -375,6 +348,17 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
+        // TODO add your handling code here:
+        resetForm();
+    }//GEN-LAST:event_btnClearActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        // TODO add your handling code here:
+        loadDataFromDatabase();
+        refreshTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
     /**
      * @param args the command line arguments
@@ -404,6 +388,8 @@ private ArrayList<Barang> daftarBarang = new ArrayList<>();
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCekKelayakan;
     private javax.swing.JButton btnKurangiStok;
+    private javax.swing.JButton btnKurangiStok1;
+    private javax.swing.JButton btnKurangiStok2;
     private javax.swing.JButton btnTambah;
     private javax.swing.JButton btnTambah1;
     private javax.swing.JButton btnTambahStok;
