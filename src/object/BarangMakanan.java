@@ -23,8 +23,6 @@ public class BarangMakanan extends Barang {
     }
 
     public LocalDate getTanggalExpired() { return tanggalExpired; }
-    public void setTanggalExpired(LocalDate tgl) { this.tanggalExpired = tgl; }
 
     public double getBeratGram() { return beratGram; }
-    public void setBeratGram(double berat) { this.beratGram = berat; }
 }

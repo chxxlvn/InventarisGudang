@@ -6,7 +6,7 @@ import java.sql.SQLException;
 public class Koneksi {
     private static Connection koneksi;
     public static Connection configDB() throws SQLException {
-        if (koneksi == null) {
+        if (koneksi == null || koneksi.isClosed()) {
             String url = "jdbc:mysql://localhost:3306/inventaris_gudang";
             String user = "root";
             String pass = "";

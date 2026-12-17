@@ -23,8 +23,6 @@ public class BarangMinuman extends Barang {
     }
 
     public LocalDate getTanggalExpired() { return tanggalExpired; }
-    public void setTanggalExpired(LocalDate tgl) { this.tanggalExpired = tgl; }
 
     public String getSuhuSimpan() { return suhuSimpan; }
-    public void setSuhuSimpan(String suhu) { this.suhuSimpan = suhu; }
 }

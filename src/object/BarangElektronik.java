@@ -21,8 +21,6 @@ public class BarangElektronik extends Barang {
     }
 
     public int getMasaGaransiBulan() { return masaGaransiBulan; }
-    public void setMasaGaransiBulan(int bln) { this.masaGaransiBulan = bln; }
 
     public int getDayaWatt() { return dayaWatt; }
-    public void setDayaWatt(int watt) { this.dayaWatt = watt; }
 }

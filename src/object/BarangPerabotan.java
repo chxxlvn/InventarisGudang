@@ -21,8 +21,6 @@ public class BarangPerabotan extends Barang {
     }
 
     public String getBahanMaterial() { return bahanMaterial; }
-    public void setBahanMaterial(String bahan) { this.bahanMaterial = bahan; }
 
     public String getDimensiCm() { return dimensiCm; }
-    public void setDimensiCm(String dimensi) { this.dimensiCm = dimensi; }
 }
